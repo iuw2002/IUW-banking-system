@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IUW Banking - Next-Gen Secure Digital Banking</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Animated Dark Color Shapes Background -->
+  <div class="bg-shapes-layer no-print" aria-hidden="true">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+    <div class="bg-grid-overlay"></div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toastContainer" class="toast-container no-print"></div>
+
+  <!-- Simulated Live SMS / Email Verification Code Delivery Popup -->
+  <div id="otpInboxPopup" class="otp-inbox-popup hidden no-print">
+    <div class="otp-inbox-head">
+      <div class="otp-inbox-badge" id="otpInboxChannelBadge">📱 IUW SMS GATEWAY</div>
+      <button class="toast-close" onclick="closeOtpInboxPopup()">&times;</button>
+    </div>
+    <div style="font-size: 0.8rem; color: #cbd5e1;" id="otpInboxDesc">
+      Verification code sent to <strong id="otpInboxDest">077••••567</strong>
+    </div>
+    <div class="otp-code-pill">
+      <span class="otp-code-digits" id="otpInboxCode">000000</span>
+      <button type="button" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.76rem;" onclick="autoFillOtpFromInbox()">
+        ⚡ Auto-Fill
+      </button>
+    </div>
+    <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 7px;">
+      Valid for 2 minutes · Also logged to <code>data/otp_inbox.log</code>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <nav class="navbar no-print">
+    <div class="nav-brand">
+      <div class="brand-logo-box">
+        <svg fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+        </svg>
+      </div>
+      <span class="brand-title-text">IUW BANKING</span>
+      <span class="brand-secure-pill">2FA + 256-Bit</span>
+    </div>
+
+    <div class="nav-right">
+      <div id="navSessionPill" class="session-pill hidden" title="Auto-locks after inactivity">
+        <span class="session-dot"></span>
+        <span>Session <strong id="sessionCountdown">15:00</strong></span>
+      </div>
+
+      <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch Dark / Light Theme">
+        ☀️
+      </button>
+
+      <div id="navUserSection" class="nav-user hidden">
+        <div class="user-avatar" id="navUserAvatar">IU</div>
+        <div class="user-greeting">
+          <div class="name" id="navUserName">S.W.M. Induru Udakara Wanninayaka</div>
+          <div class="acc-no" id="navUserAcc">Acc #1001001</div>
+        </div>
+        <button class="btn btn-danger" style="padding: 8px 14px; font-size: 0.82rem;" onclick="logout(true)">
+          🔒 Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container">
+
+    <!-- ========================================================= -->
+    <!-- 1. SPLIT-SCREEN AUTH SCREEN (NO EMPTY SPACE)              -->
+    <!-- ========================================================= -->
+    <section id="authSection">
+      <div class="auth-split-layout">
+
+        <!-- Left Animated FinTech Showcase -->
+        <div class="auth-showcase">
+          <div class="showcase-pill">⚡ IUW NEXT-GEN CORE BANKING</div>
+          <h2 class="showcase-title">
+            Smart Banking with <span>Multi-Layer Security</span>
+          </h2>
+          <p class="showcase-sub">
+            Experience real-time deposits, verified fund transfers, and official financial statements protected by salted PBKDF2 encryption and 2-Factor Phone/Email OTP verification.
+          </p>
+
+          <!-- Floating Animated 3D Preview Card -->
+          <div class="promo-card-3d">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+              <span style="font-weight: 800; letter-spacing: 0.08em; font-size: 0.88rem;">IUW BANKING · PLATINUM</span>
+              <span style="font-size: 0.72rem; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; font-weight: 700;">2FA PROTECTED</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px;">
+              <div class="chip-emv"></div>
+              <svg width="24" height="24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" d="M8.5 16.5a5 5 0 010-9M12 19a9 9 0 010-14M15.5 21.5a13 13 0 010-19"/>
+              </svg>
+            </div>
+            <div style="font-size: 1.15rem; font-weight: 800; letter-spacing: 0.16em; margin-bottom: 14px;">
+              1001 •••• •••• 0001
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; font-size: 0.78rem; color: #e0f2fe;">
+              <div>
+                <div style="font-size: 0.66rem; opacity: 0.8; text-transform: uppercase;">Card Holder</div>
+                <strong style="font-size: 0.88rem; color: white;">S.W.M. INDURU UDAKARA WANNINAYAKA</strong>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 0.66rem; opacity: 0.8;">SECURITY</div>
+                <strong style="color: #6ee7b7;">ACTIVE</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Colorful Feature Tiles -->
+          <div class="showcase-features-grid">
+            <div class="showcase-feat-box">
+              <div class="feat-emoji">🔐</div>
+              <div class="feat-title">PBKDF2 256-Bit</div>
+              <div class="feat-desc">Salted cryptographic PIN protection</div>
+            </div>
+            <div class="showcase-feat-box">
+              <div class="feat-emoji">📲</div>
+              <div class="feat-title">Phone / Email OTP</div>
+              <div class="feat-desc">6-digit 2FA verification code</div>
+            </div>
+            <div class="showcase-feat-box">
+              <div class="feat-emoji">📊</div>
+              <div class="feat-title">PDF Statements</div>
+              <div class="feat-desc">Official printable audit vouchers</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive Auth Card -->
+        <div class="auth-card" id="authCard">
+          <!-- Tab selector -->
+          <div style="display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">
+            <button id="authTabLogin" class="tab-btn active" style="flex: 1;" onclick="switchAuthTab('login')">
+              🔐 Sign In
+            </button>
+            <button id="authTabRegister" class="tab-btn" style="flex: 1;" onclick="switchAuthTab('register')">
+              ✨ Open Account
+            </button>
+          </div>
+
+          <!-- LOGIN STEP 1: CREDENTIALS -->
+          <div id="loginFormContainer">
+            <div class="auth-header">
+              <h1>Secure Sign In</h1>
+              <p>Step 1 of 2 · Verify your account & 8-digit PIN</p>
+            </div>
+
+            <div id="loginLockBanner" class="lockout-banner hidden">
+              <span>⛔</span>
+              <span id="loginLockText">Account temporarily locked.</span>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+              <div class="form-group">
+                <label for="loginAcc">Account Number</label>
+                <input type="text" id="loginAcc" class="form-control" placeholder="e.g. 1001001" autocomplete="username" required>
+              </div>
+
+              <div class="form-group">
+                <label for="loginPin">8-Digit Security PIN</label>
+                <div class="pin-input-wrap">
+                  <input type="password" id="loginPin" class="form-control" maxlength="8" inputmode="numeric" placeholder="••••••••" oninput="updatePinDots('loginPin', 'loginPinDots', 'loginPinCount')" required>
+                  <button type="button" class="pin-eye-btn" onclick="togglePinVisibility('loginPin', this)" title="Show / Hide PIN">👁️</button>
+                </div>
+                <div class="pin-dots-bar">
+                  <div class="pin-dots" id="loginPinDots">
+                    <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+                    <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+                  </div>
+                  <span class="pin-count-txt" id="loginPinCount">0 / 8 digits</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Send 2FA Verification Code To:</label>
+                <div class="channel-selector">
+                  <button type="button" class="channel-btn active" id="loginChannelPhoneBtn" onclick="selectLoginChannel('PHONE')">
+                    📱 Phone SMS
+                  </button>
+                  <button type="button" class="channel-btn" id="loginChannelEmailBtn" onclick="selectLoginChannel('EMAIL')">
+                    📧 Email
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn" style="padding: 12px;">
+                🔓 Verify & Send OTP Code
+              </button>
+            </form>
+
+            <div style="margin-top: 16px; text-align: center;">
+              <button class="btn btn-outline" style="font-size: 0.78rem; padding: 7px 14px;" onclick="openAdminAuthModal()">
+                🛡️ Bank Manager / Admin Portal
+              </button>
+            </div>
+          </div>
+
+          <!-- LOGIN STEP 2: 6-DIGIT OTP VERIFICATION -->
+          <div id="loginOtpContainer" class="hidden">
+            <div class="auth-header">
+              <h1>2-Factor Verification</h1>
+              <p id="otpStepSubtitle">Enter the 6-digit code sent to <strong id="otpTargetDisplay">-</strong></p>
+            </div>
+
+            <div class="channel-selector">
+              <button type="button" class="channel-btn active" id="step2ChannelPhoneBtn" onclick="switchAndResendOtp('PHONE')">
+                📱 SMS (<span id="step2PhoneLabel">-</span>)
+              </button>
+              <button type="button" class="channel-btn" id="step2ChannelEmailBtn" onclick="switchAndResendOtp('EMAIL')">
+                📧 Email (<span id="step2EmailLabel">-</span>)
+              </button>
+            </div>
+
+            <form id="otpVerifyForm" onsubmit="handleVerifyLoginOtp(event)">
+              <div class="otp-digit-grid" id="loginOtpInputs">
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-box-input" required>
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-box-input" required>
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-box-input" required>
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-box-input" required>
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-box-input" required>
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-box-input" required>
+              </div>
+
+              <div class="otp-meta-row">
+                <span>⏱️ Expires in <strong id="otpExpiryCountdown" style="color: var(--cyan);">02:00</strong></span>
+                <button type="button" class="btn btn-outline" id="resendOtpBtn" style="padding: 4px 10px; font-size: 0.74rem;" onclick="resendCurrentOtp()">
+                  🔄 Resend Code
+                </button>
+              </div>
+
+              <button type="submit" class="btn btn-success btn-block" style="padding: 12px;">
+                ✅ Verify Code & Enter Portal
+              </button>
+              <button type="button" class="btn btn-outline btn-block" style="margin-top: 8px; padding: 9px;" onclick="backToLoginStep1()">
+                ← Back to Account & PIN
+              </button>
+            </form>
+          </div>
+
+          <!-- NEW ACCOUNT REGISTRATION FORM (WITH PHONE/EMAIL OTP) -->
+          <div id="registerFormContainer" class="hidden">
+            <div class="auth-header">
+              <h1>Open Bank Account</h1>
+              <p>Verify your Phone or Email with OTP to activate</p>
+            </div>
+
+            <form id="registerForm" onsubmit="handleRegister(event)">
+              <div class="form-group">
+                <label for="regName">Full Name (with Initials) *</label>
+                <input type="text" id="regName" class="form-control" placeholder="e.g. S.W.M. Induru Udakara Wanninayaka" required>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="regNic">NIC / Passport Number *</label>
+                  <input type="text" id="regNic" class="form-control" placeholder="e.g. 200115802341" required>
+                </div>
+                <div class="form-group">
+                  <label for="regDob">Date of Birth</label>
+                  <input type="date" id="regDob" class="form-control" value="2001-05-18">
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="regPhone">Mobile Phone *</label>
+                  <input type="tel" id="regPhone" class="form-control" placeholder="e.g. 0771234567" required>
+                </div>
+                <div class="form-group">
+                  <label for="regEmail">Email Address</label>
+                  <input type="email" id="regEmail" class="form-control" placeholder="e.g. name@gmail.com">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="regAddress">Residential Address & City</label>
+                <input type="text" id="regAddress" class="form-control" placeholder="e.g. No. 45, Temple Road, Kurunegala">
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="regBranch">Home Branch</label>
+                  <select id="regBranch" class="form-control">
+                    <option value="Kurunegala Branch">Kurunegala Branch</option>
+                    <option value="Colombo Main">Colombo Main Branch</option>
+                    <option value="Kandy">Kandy Branch</option>
+                    <option value="Galle">Galle Branch</option>
+                    <option value="Gampaha">Gampaha Branch</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="regType">Account Type *</label>
+                  <select id="regType" class="form-control" onchange="updateRegMinDepositHint()">
+                    <option value="SAVINGS">Savings Account (5% Interest p.a.)</option>
+                    <option value="CHECKING">Checking Account (Overdraft Facility)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="regDeposit">Opening Deposit (LKR) *</label>
+                  <input type="number" step="100" min="1000" id="regDeposit" class="form-control" value="5000" required>
+                  <div class="hint" id="regDepositHint">Min opening deposit: LKR 1,000</div>
+                </div>
+                <div class="form-group">
+                  <label for="regPin">Choose 8-Digit PIN *</label>
+                  <div class="pin-input-wrap">
+                    <input type="password" id="regPin" class="form-control" maxlength="8" inputmode="numeric" placeholder="••••••••" oninput="evaluatePinStrengthUI('regPin', 'regStrengthFill', 'regStrengthLabel')" required>
+                    <button type="button" class="pin-eye-btn" onclick="togglePinVisibility('regPin', this)">👁️</button>
+                  </div>
+                  <div class="pin-strength-meter">
+                    <div class="strength-track"><div id="regStrengthFill" class="strength-fill"></div></div>
+                    <div id="regStrengthLabel" class="strength-label" style="color: var(--text-muted);">Enter 8 numeric digits</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Phone / Email OTP Verification Box -->
+              <div class="reg-otp-box">
+                <div style="font-size: 0.8rem; font-weight: 700; margin-bottom: 8px; color: var(--cyan);">
+                  📲 Verify Contact via 6-Digit OTP Code
+                </div>
+                <div class="channel-selector" style="margin-bottom: 10px;">
+                  <button type="button" class="channel-btn active" id="regChannelPhoneBtn" onclick="selectRegChannel('PHONE')">
+                    📱 Verify Phone
+                  </button>
+                  <button type="button" class="channel-btn" id="regChannelEmailBtn" onclick="selectRegChannel('EMAIL')">
+                    📧 Verify Email
+                  </button>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <input type="text" id="regOtpInput" class="form-control" maxlength="6" inputmode="numeric" placeholder="6-digit OTP" required>
+                  <button type="button" class="btn btn-primary" style="white-space: nowrap; font-size: 0.8rem;" onclick="sendRegisterOtp()">
+                    📨 Send Code
+                  </button>
+                </div>
+                <div class="hint" id="regOtpStatusHint">Click "Send Code" to receive a 6-digit verification code.</div>
+              </div>
+
+              <button type="submit" class="btn btn-success btn-block" style="padding: 12px;">
+                ✨ Verify OTP & Create Account
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. FULL-FEATURED DASHBOARD & TRANSACTION PORTAL           -->
+    <!-- ========================================================= -->
+    <section id="dashboardSection" class="hidden">
+
+      <!-- Navigation Tabs inside Portal -->
+      <div class="portal-tabs no-print">
+        <button class="tab-btn active" id="tabBtnOverview" onclick="switchPortalTab('overview')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Overview & History
+        </button>
+        <button class="tab-btn" id="tabBtnDeposit" onclick="switchPortalTab('deposit')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Deposit Money
+        </button>
+        <button class="tab-btn" id="tabBtnWithdraw" onclick="switchPortalTab('withdraw')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/></svg>
+          Withdraw Money
+        </button>
+        <button class="tab-btn" id="tabBtnTransfer" onclick="switchPortalTab('transfer')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          Fund Transfer
+        </button>
+        <button class="tab-btn" id="tabBtnStatement" onclick="switchPortalTab('statement')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Statement & Reports
+        </button>
+        <button class="tab-btn" id="tabBtnProfile" onclick="switchPortalTab('profile')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          Profile & Security
+        </button>
+      </div>
+
+      <!-- TAB 1: OVERVIEW BENTO GRID -->
+      <div id="tabContentOverview">
+        <div class="hero-bento-grid">
+          <!-- Virtual Bank Card -->
+          <div class="balance-hero">
+            <div class="balance-top-row">
+              <div>
+                <div class="balance-label-row">
+                  <span class="balance-label">Available Balance</span>
+                  <button type="button" class="privacy-eye-btn" id="balancePrivacyBtn" onclick="toggleBalancePrivacy()">
+                    🙈 Hide
+                  </button>
+                </div>
+                <div class="balance-amount" id="heroBalance">LKR 0.00</div>
+              </div>
+              <div class="hero-badges-col">
+                <span class="badge" id="heroBadge" style="background: rgba(255,255,255,0.94); color: #1e3a8a; font-size: 0.76rem; padding: 5px 12px;">SAVINGS</span>
+                <div class="chip-emv" title="IUW Smart Chip Protected"></div>
+              </div>
+            </div>
+            <div class="balance-meta">
+              <div>Holder: <strong id="heroHolderName">S.W.M. Induru Udakara Wanninayaka</strong></div>
+              <div>
+                Acc: <strong id="heroAccNo">1001001</strong>
+                <button type="button" class="copy-acc-btn" onclick="copyAccountNumber()">📋 Copy</button>
+              </div>
+              <div>NIC: <strong id="heroNic">-</strong></div>
+              <div>Branch: <strong id="heroBranch">Kurunegala Branch</strong></div>
+            </div>
+          </div>
+
+          <!-- Security Score & Live Cashflow Health Bento Card -->
+          <div class="insights-bento-card">
+            <div class="insights-top">
+              <div class="security-ring">
+                <div class="security-ring-inner">100%</div>
+              </div>
+              <div>
+                <div style="font-size: 0.96rem; font-weight: 800; color: var(--text-main);">Security Shield Active</div>
+                <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">2FA OTP + PBKDF2-HMAC-SHA256 Verified</div>
+                <div class="insights-badges">
+                  <span class="mini-tag">🔒 8-Digit PIN</span>
+                  <span class="mini-tag">📲 2FA Ready</span>
+                  <span class="mini-tag">🛡️ Brute-Force Guard</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="cashflow-header">
+                <span style="color: var(--emerald);">● Inflow: <span id="cashflowInPct">100%</span></span>
+                <span style="color: var(--text-muted); font-size: 0.72rem;">Cashflow Health</span>
+                <span style="color: var(--rose);">● Outflow: <span id="cashflowOutPct">0%</span></span>
+              </div>
+              <div class="cashflow-track">
+                <div id="cashflowInflowFill" class="cashflow-inflow-fill" style="width: 100%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Colorful Quick Action Tiles -->
+        <div class="quick-actions-grid">
+          <button type="button" class="quick-action-tile" onclick="switchPortalTab('deposit')">
+            <div class="qa-icon emerald">➕</div>
+            <div>
+              <div class="qa-title">Deposit Funds</div>
+              <div class="qa-sub">Instant cash / online</div>
+            </div>
+          </button>
+          <button type="button" class="quick-action-tile" onclick="switchPortalTab('withdraw')">
+            <div class="qa-icon rose">🏧</div>
+            <div>
+              <div class="qa-title">Withdraw Cash</div>
+              <div class="qa-sub">PIN-secured payout</div>
+            </div>
+          </button>
+          <button type="button" class="quick-action-tile" onclick="switchPortalTab('transfer')">
+            <div class="qa-icon violet">🔁</div>
+            <div>
+              <div class="qa-title">Fund Transfer</div>
+              <div class="qa-sub">Verified beneficiary</div>
+            </div>
+          </button>
+          <button type="button" class="quick-action-tile" onclick="switchPortalTab('statement')">
+            <div class="qa-icon amber">📊</div>
+            <div>
+              <div class="qa-title">Bank Statement</div>
+              <div class="qa-sub">PDF official report</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Metric KPI Cards -->
+        <div class="stats-grid">
+          <div class="stat-card green-card">
+            <div class="stat-icon green">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 11l5-5m0 0l5 5m-5-5v12"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-label">Total Inward Cashflow (Credits)</div>
+              <div class="stat-val" id="statInflow">LKR 0.00</div>
+            </div>
+          </div>
+
+          <div class="stat-card red-card">
+            <div class="stat-icon red">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 13l-5 5m0 0l-5-5m5 5V6"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-label">Total Outward Cashflow (Debits)</div>
+              <div class="stat-val" id="statOutflow">LKR 0.00</div>
+            </div>
+          </div>
+
+          <div class="stat-card blue-card">
+            <div class="stat-icon blue">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-label">Account Limit & Facility</div>
+              <div class="stat-val" id="statLimitInfo">Min: LKR 1,000</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions Ledger -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent Transactions</div>
+              <div class="card-desc">Search, filter, or print official vouchers for any transaction</div>
+            </div>
+            <button class="btn btn-primary" style="font-size: 0.82rem; padding: 8px 15px;" onclick="switchPortalTab('statement')">
+              📄 Full Statement Report
+            </button>
+          </div>
+
+          <div class="txn-toolbar">
+            <div class="search-input-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="txnSearchInput" class="form-control" placeholder="Search by Txn ID or description..." oninput="renderFilteredTransactions()">
+            </div>
+            <div class="filter-pills">
+              <button type="button" class="filter-pill active" onclick="setTxnFilter('ALL', this)">All</button>
+              <button type="button" class="filter-pill" onclick="setTxnFilter('CREDIT', this)">Deposits & Credits</button>
+              <button type="button" class="filter-pill" onclick="setTxnFilter('DEBIT', this)">Withdrawals & Transfers</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Txn ID</th>
+                  <th>Date & Time</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Balance After</th>
+                  <th>Description</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="overviewTxnTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: DEPOSIT USER INPUT FORM -->
+      <div id="tabContentDeposit" class="hidden">
+        <div class="card" style="max-width: 740px; margin: 0 auto;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">💵 Deposit Funds into Account</div>
+              <div class="card-desc">Instant balance credit with official printable receipt voucher.</div>
+            </div>
+          </div>
+
+          <form id="formDepositTab" onsubmit="handleDepositSubmit(event)">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Target Account Number</label>
+                <input type="text" class="form-control" id="depAccountNo" readonly>
+              </div>
+              <div class="form-group">
+                <label>Account Holder Name</label>
+                <input type="text" class="form-control" id="depAccountName" readonly>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="depAmount">Deposit Amount (LKR) *</label>
+                <input type="number" step="0.01" min="1" id="depAmount" class="form-control" placeholder="e.g. 5000" oninput="calculateDepositPreview()" required>
+                <div class="amount-chips">
+                  <button type="button" class="amount-chip" onclick="setQuickAmount('depAmount', 1000, calculateDepositPreview)">+1,000</button>
+                  <button type="button" class="amount-chip" onclick="setQuickAmount('depAmount', 5000, calculateDepositPreview)">+5,000</button>
+                  <button type="button" class="amount-chip" onclick="setQuickAmount('depAmount', 10000, calculateDepositPreview)">+10,000</button>
+                  <button type="button" class="amount-chip" onclick="setQuickAmount('depAmount', 25000, calculateDepositPreview)">+25,000</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="depPaymentMethod">Payment Mode *</label>
+                <select id="depPaymentMethod" class="form-control">
+                  <option value="Cash">Cash Deposit</option>
+                  <option value="Cheque">Cheque Deposit</option>
+                  <option value="Online Banking">Online / Electronic Transfer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="depDepositor">Depositor Name</label>
+                <input type="text" id="depDepositor" class="form-control" placeholder="e.g. Self or Depositor Name">
+              </div>
+              <div class="form-group">
+                <label for="depPurpose">Deposit Purpose / Category</label>
+                <select id="depPurpose" class="form-control">
+                  <option value="Savings">General Savings</option>
+                  <option value="Salary">Monthly Salary</option>
+                  <option value="Business">Business Revenue</option>
+                  <option value="Investment">Investment</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="depNote">Remarks / Notes (Optional)</label>
+              <input type="text" id="depNote" class="form-control" placeholder="e.g. Monthly savings or project payment">
+            </div>
+
+            <div class="preview-box">
+              <div class="preview-row">
+                <span>Current Account Balance:</span>
+                <span id="depPrevCurrent">LKR 0.00</span>
+              </div>
+              <div class="preview-row">
+                <span>Deposit Amount:</span>
+                <span id="depPrevAmount" style="color: var(--emerald); font-weight: 700;">+LKR 0.00</span>
+              </div>
+              <div class="preview-row total">
+                <span>New Estimated Balance:</span>
+                <span id="depPrevTotal" style="color: var(--primary);">LKR 0.00</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-success btn-block" style="padding: 13px;">
+              ✅ Process Deposit & Generate Official Receipt
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 3: WITHDRAW USER INPUT FORM -->
+      <div id="tabContentWithdraw" class="hidden">
+        <div class="card" style="max-width: 740px; margin: 0 auto;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🏧 Withdraw Funds from Account</div>
+              <div class="card-desc">PIN-authorized withdrawal with real-time minimum balance & limit guard.</div>
+            </div>
+          </div>
+
+          <form id="formWithdrawTab" onsubmit="handleWithdrawSubmit(event)">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Account Number</label>
+                <input type="text" class="form-control" id="withAccountNo" readonly>
+              </div>
+              <div class="form-group">
+                <label>Available Balance</label>
+                <input type="text" class="form-control" id="withAvailableBal" readonly>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="withAmount">Withdrawal Amount (LKR) *</label>
+                <input type="number" step="0.01" min="1" id="withAmount" class="form-control" placeholder="e.g. 2000" oninput="calculateWithdrawPreview()" required>
+                <div class="amount-chips">
+                  <button type="button" class="amount-chip" onclick="setQuickAmount('withAmount', 1000, calculateWithdrawPreview)">+1,000</button>
+                  <button type="button" class="amount-chip" onclick="setQuickAmount('withAmount', 5000, calculateWithdrawPreview)">+5,000</button>
+                  <button type="button" class="amount-chip" onclick="setQuickAmount('withAmount', 10000, calculateWithdrawPreview)">+10,000</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="withChannel">Withdrawal Channel *</label>
+                <select id="withChannel" class="form-control">
+                  <option value="Bank Counter Cash">Branch Counter Cash</option>
+                  <option value="ATM Machine">ATM Cash Dispenser</option>
+                  <option value="Online Merchant Payment">Merchant Checkout</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="withReason">Withdrawal Purpose / Category</label>
+                <select id="withReason" class="form-control">
+                  <option value="Personal / Living Expense">Personal & Living Expenses</option>
+                  <option value="Utility Bills Payment">Utility Bills</option>
+                  <option value="Medical Expenses">Medical & Health</option>
+                  <option value="Shopping & Groceries">Shopping & Groceries</option>
+                  <option value="Business Expense">Business Operation</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="withPin">Authorize with 8-Digit PIN *</label>
+                <div class="pin-input-wrap">
+                  <input type="password" id="withPin" class="form-control" maxlength="8" inputmode="numeric" placeholder="••••••••" required>
+                  <button type="button" class="pin-eye-btn" onclick="togglePinVisibility('withPin', this)">👁️</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="withNotes">Additional Notes (Optional)</label>
+              <input type="text" id="withNotes" class="form-control" placeholder="e.g. Electricity bill payment">
+            </div>
+
+            <div class="preview-box">
+              <div class="preview-row">
+                <span>Current Balance:</span>
+                <span id="withPrevCurrent">LKR 0.00</span>
+              </div>
+              <div class="preview-row">
+                <span>Withdrawal Amount:</span>
+                <span id="withPrevAmount" style="color: var(--rose); font-weight: 700;">-LKR 0.00</span>
+              </div>
+              <div class="preview-row total">
+                <span>Remaining Balance After:</span>
+                <span id="withPrevTotal" style="color: var(--primary);">LKR 0.00</span>
+              </div>
+              <div id="withWarningMsg" style="color: var(--rose); font-size: 0.8rem; margin-top: 6px; font-weight: 600;" class="hidden">
+                ⚠️ Insufficient funds or violation of minimum account balance!
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-rose btn-block" style="padding: 13px;">
+              🔐 Confirm Withdrawal & Generate Receipt
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 4: TRANSFER USER INPUT FORM -->
+      <div id="tabContentTransfer" class="hidden">
+        <div class="card" style="max-width: 740px; margin: 0 auto;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🔁 Inter-Account Fund Transfer</div>
+              <div class="card-desc">Verify recipient details & authorize transfer securely with your 8-digit PIN.</div>
+            </div>
+          </div>
+
+          <form id="formTransferTab" onsubmit="handleTransferSubmit(event)">
+            <div class="form-group">
+              <label>Sending From Account</label>
+              <input type="text" class="form-control" id="transSenderInfo" readonly>
+            </div>
+
+            <div class="form-group">
+              <label for="transRecipientAcc">Recipient Account Number *</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" id="transRecipientAcc" class="form-control" placeholder="e.g. 1001002" oninput="resetRecipientLookup()" required>
+                <button type="button" class="btn btn-outline" style="white-space: nowrap;" onclick="verifyRecipientAccount()">
+                  🔍 Verify Account
+                </button>
+              </div>
+              <div id="recipientLookupResult" style="margin-top: 7px; font-size: 0.85rem; font-weight: 600;"></div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="transAmount">Amount to Transfer (LKR) *</label>
+                <input type="number" step="0.01" min="1" id="transAmount" class="form-control" placeholder="e.g. 3500" oninput="calculateTransferPreview()" required>
+                <div class="amount-chips">
+                  <button type="button" class="amount-chip" onclick="setQuickAmount('transAmount', 1000, calculateTransferPreview)">+1,000</button>
+                  <button type="button" class="amount-chip" onclick="setQuickAmount('transAmount', 5000, calculateTransferPreview)">+5,000</button>
+                  <button type="button" class="amount-chip" onclick="setQuickAmount('transAmount', 10000, calculateTransferPreview)">+10,000</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="transCategory">Transfer Category *</label>
+                <select id="transCategory" class="form-control">
+                  <option value="Family Support">Family Support</option>
+                  <option value="Rent Payment">House / Office Rent</option>
+                  <option value="Bill Payment">Bill Payment</option>
+                  <option value="Goods Purchase">Purchase of Goods</option>
+                  <option value="Loan Repayment">Loan Repayment</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="transRemarks">Reference / Remarks to Beneficiary</label>
+              <input type="text" id="transRemarks" class="form-control" placeholder="e.g. Monthly Transfer or Invoice #44">
+            </div>
+
+            <div class="preview-box">
+              <div class="preview-row">
+                <span>Current Balance:</span>
+                <span id="transPrevCurrent">LKR 0.00</span>
+              </div>
+              <div class="preview-row">
+                <span>Transfer Amount:</span>
+                <span id="transPrevAmount" style="color: var(--violet); font-weight: 700;">-LKR 0.00</span>
+              </div>
+              <div class="preview-row total">
+                <span>Balance After Transfer:</span>
+                <span id="transPrevTotal" style="color: var(--primary);">LKR 0.00</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" style="padding: 13px; margin-top: 8px;">
+              🛡️ Review & Authorize Transfer
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 5: COMPREHENSIVE STATEMENTS & REPORT GENERATOR -->
+      <div id="tabContentStatement" class="hidden">
+        <div class="card">
+          <div class="card-header no-print">
+            <div>
+              <div class="card-title">📊 Official Bank Statement & Financial Reports</div>
+              <div class="card-desc">Comprehensive transaction audit trail with printable official certificate</div>
+            </div>
+            <button class="btn btn-primary" onclick="printElement('printableStatementArea')">
+              🖨️ Download / Print Statement (PDF)
+            </button>
+          </div>
+
+          <div id="printableStatementArea" class="statement-sheet printable-area">
+            <div class="statement-header-grid">
+              <div>
+                <h2 style="color: #1e3a8a; font-weight: 800; font-size: 1.45rem;">IUW BANKING PLC</h2>
+                <div style="font-size: 0.85rem; color: #475569;">Licensed Commercial Banking Institution</div>
+                <div style="font-size: 0.85rem; color: #475569; margin-top: 4px;">Head Office: 50, Janadhipathi Mawatha, Colombo 01</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 0.95rem; font-weight: 800; color: #1e3a8a;">OFFICIAL ACCOUNT STATEMENT</div>
+                <div style="font-size: 0.8rem; color: #475569; margin-top: 4px;">Statement Date: <strong id="stmtDate">-</strong></div>
+                <div style="font-size: 0.8rem; color: #475569;">Status: <span style="color: #16a34a; font-weight: 700;">ACTIVE / VERIFIED</span></div>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; font-size: 0.88rem; background: #f8fafc; padding: 16px; border-radius: 10px; color: #0f172a;">
+              <div>
+                <div>Account Holder: <strong id="stmtHolder">-</strong></div>
+                <div>Account Number: <strong id="stmtAcc">-</strong></div>
+                <div>NIC / ID Number: <strong id="stmtNic">-</strong></div>
+                <div>Branch: <strong id="stmtBranch">-</strong></div>
+              </div>
+              <div style="text-align: right;">
+                <div>Account Type: <strong id="stmtType">-</strong></div>
+                <div>Email: <span id="stmtEmail">-</span></div>
+                <div>Phone: <span id="stmtPhone">-</span></div>
+                <div>Address: <span id="stmtAddress">-</span></div>
+              </div>
+            </div>
+
+            <div class="statement-summary-grid">
+              <div class="summary-cell">
+                <div class="lbl">Closing Available Balance</div>
+                <div class="val" id="stmtBal" style="color: #1d4ed8;">LKR 0.00</div>
+              </div>
+              <div class="summary-cell">
+                <div class="lbl">Total Deposits / Credits</div>
+                <div class="val" id="stmtCredits" style="color: #16a34a;">LKR 0.00</div>
+              </div>
+              <div class="summary-cell">
+                <div class="lbl">Total Withdrawals / Debits</div>
+                <div class="val" id="stmtDebits" style="color: #dc2626;">LKR 0.00</div>
+              </div>
+              <div class="summary-cell">
+                <div class="lbl">Net Cash Growth</div>
+                <div class="val" id="stmtNet">LKR 0.00</div>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Txn ID</th>
+                    <th>Date & Time</th>
+                    <th>Classification</th>
+                    <th>Amount (LKR)</th>
+                    <th>Balance After</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody id="stmtTableBody"></tbody>
+              </table>
+            </div>
+
+            <div style="margin-top: 30px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 0.78rem; color: #64748b;">
+              <div>This is an authenticated computer-generated bank statement. No manual signature required.</div>
+              <div>Official Seal: <strong>IUW BANKING DIGITAL SIGNATURE SEAL</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: PROFILE & SECURITY CENTER -->
+      <div id="tabContentProfile" class="hidden">
+        <div class="card" style="max-width: 780px; margin: 0 auto;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🛡️ Profile & Security Center</div>
+              <div class="card-desc">Manage personal information, 2FA verification channels, and cryptographic PIN security</div>
+            </div>
+          </div>
+
+          <div class="security-grid">
+            <div class="sec-status-box">
+              <div class="sec-badge-icon">🔐</div>
+              <div>
+                <div class="sec-status-title">Cryptographic PIN Hash</div>
+                <div class="sec-status-sub" id="secEncryptionAlgo">PBKDF2-HMAC-SHA256 (Salted)</div>
+              </div>
+            </div>
+            <div class="sec-status-box">
+              <div class="sec-badge-icon">📲</div>
+              <div>
+                <div class="sec-status-title">2-Factor OTP Guard</div>
+                <div class="sec-status-sub">Phone SMS & Email verification active</div>
+              </div>
+            </div>
+            <div class="sec-status-box">
+              <div class="sec-badge-icon">🛡️</div>
+              <div>
+                <div class="sec-status-title">Brute-Force Lockout</div>
+                <div class="sec-status-sub">Auto-locks after 3 wrong PIN attempts</div>
+              </div>
+            </div>
+            <div class="sec-status-box">
+              <div class="sec-badge-icon">🔑</div>
+              <div>
+                <div class="sec-status-title">Signed Session Token</div>
+                <div class="sec-status-sub">Bearer Token · 15-min sliding expiry</div>
+              </div>
+            </div>
+          </div>
+
+          <form id="formProfileEdit" onsubmit="handleProfileUpdate(event)">
+            <h4 style="margin-bottom: 14px; font-size: 1rem; color: var(--primary);">Personal & Contact Information</h4>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Account Number (Non-editable)</label>
+                <input type="text" id="profAccNo" class="form-control" readonly>
+              </div>
+              <div class="form-group">
+                <label>NIC / Passport (Non-editable)</label>
+                <input type="text" id="profNic" class="form-control" readonly>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Full Legal Name</label>
+              <input type="text" id="profHolderName" class="form-control" readonly>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="profEmail">Email Address (Used for Email OTP)</label>
+                <input type="email" id="profEmail" class="form-control" placeholder="e.g. name@example.com">
+              </div>
+              <div class="form-group">
+                <label for="profPhone">Mobile Phone Number (Used for SMS OTP)</label>
+                <input type="tel" id="profPhone" class="form-control" placeholder="e.g. 0771234567">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="profAddress">Residential Address</label>
+              <input type="text" id="profAddress" class="form-control" placeholder="e.g. No. 45, Temple Road, Kurunegala">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="margin-bottom: 24px;">
+              💾 Save Profile Updates
+            </button>
+          </form>
+
+          <hr style="border: none; border-top: 1px solid var(--border); margin: 20px 0;">
+
+          <form id="formPinChange" onsubmit="handlePinChange(event)">
+            <h4 style="margin-bottom: 14px; font-size: 1rem; color: var(--primary);">Change 8-Digit Security PIN</h4>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="profOldPin">Current PIN *</label>
+                <div class="pin-input-wrap">
+                  <input type="password" id="profOldPin" class="form-control" maxlength="8" inputmode="numeric" placeholder="••••••••" required>
+                  <button type="button" class="pin-eye-btn" onclick="togglePinVisibility('profOldPin', this)">👁️</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="profNewPin">New 8-Digit PIN *</label>
+                <div class="pin-input-wrap">
+                  <input type="password" id="profNewPin" class="form-control" maxlength="8" inputmode="numeric" placeholder="••••••••" oninput="evaluatePinStrengthUI('profNewPin', 'profStrengthFill', 'profStrengthLabel')" required>
+                  <button type="button" class="pin-eye-btn" onclick="togglePinVisibility('profNewPin', this)">👁️</button>
+                </div>
+                <div class="pin-strength-meter">
+                  <div class="strength-track"><div id="profStrengthFill" class="strength-fill"></div></div>
+                  <div id="profStrengthLabel" class="strength-label" style="color: var(--text-muted);">Choose a strong 8-digit PIN</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="profConfirmPin">Confirm New PIN *</label>
+              <div class="pin-input-wrap">
+                <input type="password" id="profConfirmPin" class="form-control" maxlength="8" inputmode="numeric" placeholder="••••••••" required>
+                <button type="button" class="pin-eye-btn" onclick="togglePinVisibility('profConfirmPin', this)">👁️</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+              🔒 Update & Encrypt PIN
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 3. TRANSFER CONFIRMATION & PIN AUTHORIZATION MODAL        -->
+  <!-- ========================================================= -->
+  <div id="transferConfirmModal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 470px;">
+      <div class="modal-header">
+        <h3 style="font-weight: 800; color: var(--primary);">🛡️ Authorize Fund Transfer</h3>
+        <button class="modal-close" onclick="closeModal('transferConfirmModal')">&times;</button>
+      </div>
+
+      <div class="preview-box" style="margin-top: 0;">
+        <div class="preview-row">
+          <span>Recipient Account:</span>
+          <strong id="confirmTransAcc">-</strong>
+        </div>
+        <div class="preview-row">
+          <span>Recipient Name:</span>
+          <strong id="confirmTransName" style="color: var(--emerald);">-</strong>
+        </div>
+        <div class="preview-row">
+          <span>Category / Remarks:</span>
+          <span id="confirmTransNote">-</span>
+        </div>
+        <div class="preview-row total">
+          <span>Total Transfer Amount:</span>
+          <span id="confirmTransAmount" style="color: var(--primary); font-size: 1.1rem;">LKR 0.00</span>
+        </div>
+      </div>
+
+      <form id="confirmTransferPinForm" onsubmit="executeConfirmedTransfer(event)">
+        <div class="form-group">
+          <label for="confirmTransPin">Enter 8-Digit Security PIN to Authorize *</label>
+          <div class="pin-input-wrap">
+            <input type="password" id="confirmTransPin" class="form-control" maxlength="8" inputmode="numeric" placeholder="••••••••" required>
+            <button type="button" class="pin-eye-btn" onclick="togglePinVisibility('confirmTransPin', this)">👁️</button>
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button type="submit" class="btn btn-primary btn-block">✅ Confirm & Send Funds</button>
+          <button type="button" class="btn btn-outline" onclick="closeModal('transferConfirmModal')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 4. INSTANT TRANSACTION RECEIPT MODAL                      -->
+  <!-- ========================================================= -->
+  <div id="receiptModal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header no-print">
+        <h3 style="font-weight: 700; color: var(--primary);">Transaction Voucher / Receipt</h3>
+        <button class="modal-close" onclick="closeModal('receiptModal')">&times;</button>
+      </div>
+
+      <div id="printableReceiptArea" class="receipt-wrapper printable-area">
+        <div class="receipt-bank-header">
+          <h2>IUW BANKING</h2>
+          <div class="sub">Official Transaction Voucher</div>
+          <div class="receipt-status-badge">✓ TRANSACTION SUCCESSFUL</div>
+        </div>
+
+        <div class="receipt-amount-box">
+          <div style="font-size: 0.8rem; color: #64748b; text-transform: uppercase;">Amount Processed</div>
+          <div class="receipt-amount-val" id="receiptAmount">LKR 0.00</div>
+        </div>
+
+        <div class="receipt-row">
+          <span class="receipt-label">Voucher / Txn ID:</span>
+          <span class="receipt-val" id="receiptTxnId">TXN-000000</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Timestamp:</span>
+          <span class="receipt-val" id="receiptTimestamp">-</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Transaction Type:</span>
+          <span class="receipt-val" id="receiptType">-</span>
+        </div>
+        <div class="receipt-row" id="receiptSenderRow">
+          <span class="receipt-label">Sender Account:</span>
+          <span class="receipt-val" id="receiptSender">-</span>
+        </div>
+        <div class="receipt-row" id="receiptRecipientRow">
+          <span class="receipt-label">Beneficiary:</span>
+          <span class="receipt-val" id="receiptRecipient">-</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Description / Remarks:</span>
+          <span class="receipt-val" id="receiptDescription">-</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Available Balance:</span>
+          <span class="receipt-val" id="receiptBalanceAfter" style="color: #1d4ed8; font-weight: 800;">LKR 0.00</span>
+        </div>
+
+        <div class="receipt-seal">
+          🔒 Authenticated by IUW Banking Core Security Engine
+        </div>
+      </div>
+
+      <div class="no-print" style="display: flex; gap: 10px; margin-top: 18px;">
+        <button class="btn btn-primary btn-block" onclick="printElement('printableReceiptArea')">
+          🖨️ Print / Save Receipt (PDF)
+        </button>
+        <button class="btn btn-outline" onclick="closeModal('receiptModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 5. ACCOUNT OPENING WELCOME PASSBOOK MODAL                 -->
+  <!-- ========================================================= -->
+  <div id="welcomePassbookModal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header no-print">
+        <h3 style="font-weight: 700; color: var(--emerald);">🎉 Account Opened Successfully!</h3>
+        <button class="modal-close" onclick="closeModal('welcomePassbookModal')">&times;</button>
+      </div>
+
+      <div id="printablePassbookArea" class="receipt-wrapper printable-area" style="border-color: #86efac; background: #f0fdf4;">
+        <div class="receipt-bank-header">
+          <h2 style="color: #166534;">IUW BANKING</h2>
+          <div class="sub">New Account Opening Certificate & Passbook</div>
+        </div>
+
+        <div class="receipt-row">
+          <span class="receipt-label">Assigned Account No:</span>
+          <span class="receipt-val" id="passAccNo" style="font-size: 1.15rem; color: #166534; font-weight: 800;">-</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Account Holder:</span>
+          <span class="receipt-val" id="passHolder">-</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Account Type:</span>
+          <span class="receipt-val" id="passType">-</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">NIC / ID Number:</span>
+          <span class="receipt-val" id="passNic">-</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Home Branch:</span>
+          <span class="receipt-val" id="passBranch">-</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Initial Opening Balance:</span>
+          <span class="receipt-val" id="passBalance" style="font-weight: 800; color: #166534;">-</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Secret PIN:</span>
+          <span class="receipt-val" id="passPin" style="font-weight: 800; color: #dc2626;">-</span>
+        </div>
+
+        <div class="receipt-seal">
+          Please keep your Account Number and PIN safe. You can now login!
+        </div>
+      </div>
+
+      <div class="no-print" style="display: flex; gap: 10px; margin-top: 16px;">
+        <button class="btn btn-success btn-block" onclick="loginWithCreatedAccount()">
+          Proceed to Portal Directly
+        </button>
+        <button class="btn btn-outline" onclick="printElement('printablePassbookArea')">
+          🖨️ Print Passbook Slip
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 6. ADMIN AUTHENTICATION PASSCODE MODAL                    -->
+  <!-- ========================================================= -->
+  <div id="adminAuthModal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3 style="font-weight: 800; color: var(--primary);">🛡️ Bank Manager Verification</h3>
+        <button class="modal-close" onclick="closeModal('adminAuthModal')">&times;</button>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+        Admin portal access is restricted. Enter the Bank Manager security passcode to continue.
+      </p>
+      <form onsubmit="submitAdminAuth(event)">
+        <div class="form-group">
+          <label for="adminPasscodeInput">Admin Security Passcode *</label>
+          <div class="pin-input-wrap">
+            <input type="password" id="adminPasscodeInput" class="form-control" placeholder="Enter Admin Passcode" required>
+            <button type="button" class="pin-eye-btn" onclick="togglePinVisibility('adminPasscodeInput', this)">👁️</button>
+          </div>
+          <div class="hint">Default Manager Passcode: <code>IUW@2026</code></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">🔓 Unlock Admin Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 7. BANK ADMIN MODAL                                       -->
+  <!-- ========================================================= -->
+  <div id="adminModal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 800px;">
+      <div class="modal-header">
+        <h3 style="font-weight: 700; color: var(--primary);">Bank Administrator & System Overview</h3>
+        <button class="modal-close" onclick="closeModal('adminModal')">&times;</button>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">TOTAL BANK HOLDINGS & RESERVES</div>
+          <div style="font-size: 1.55rem; font-weight: 800; color: var(--primary);" id="adminTotalReserves">LKR 0.00</div>
+        </div>
+        <button class="btn btn-success" style="font-size: 0.82rem;" onclick="applyInterestAdmin()">
+          💰 Apply Monthly Interest to All Savings
+        </button>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Acc No</th>
+              <th>Holder Name</th>
+              <th>Type</th>
+              <th>Balance</th>
+              <th>NIC</th>
+              <th>Branch</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
